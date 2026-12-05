@@ -8,7 +8,7 @@ import sys
 from collections import defaultdict
 
 import gurobipy as gp
-from lilp import LILP
+from LILP.lilp import LILP
 
 seq = sys.argv[1]
 flags = (True,) * 6

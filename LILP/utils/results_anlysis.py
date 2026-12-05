@@ -14,7 +14,8 @@ files_init = [
         f'{results_folder_name}/LILP_50_60_{model}.txt',
         f'{results_folder_name}/LILP_60_70_{model}.txt',
         f'{results_folder_name}/LILP_70_80_{model}.txt',
-        f'{results_folder_name}/LILP_80_90_{model}.txt'
+        f'{results_folder_name}/LILP_80_90_{model}.txt',
+        f'{results_folder_name}/LILP_90_100_{model}.txt'
 ]
 
 files_cleaned = [
@@ -22,10 +23,11 @@ files_cleaned = [
     f'{results_folder_name}/LILP_50_60_{model}-cleaned.txt',
     f'{results_folder_name}/LILP_60_70_{model}-cleaned.txt',
     f'{results_folder_name}/LILP_70_80_{model}-cleaned.txt',
-    f'{results_folder_name}/LILP_80_90_{model}-cleaned.txt'
+    f'{results_folder_name}/LILP_80_90_{model}-cleaned.txt',
+    f'{results_folder_name}/LILP_90_100_{model}-cleaned.txt'
 ]
 
-results_total = f'{results_folder_name}/LILP_0_90_{model}-total.txt'
+results_total = f'{results_folder_name}/LILP_0_100_{model}-total.txt'
 
 def results_cleanup(results_file, results_clean):
 
@@ -79,9 +81,10 @@ def results_cleanup(results_file, results_clean):
     print(df.head())
     print(df.columns)
 
-
-for fi, fc in zip(files_init, files_cleaned):
-    results_cleanup(fi, fc)
+# uncomment to cleanup 
+# for fi, fc in zip(files_init, files_cleaned):
+#     results_cleanup(fi, fc)
+# results_cleanup(files_init[5], files_cleaned[5])
 
 # ============================================================
 # COMBINE FILES
@@ -519,14 +522,15 @@ def failure_rate():
 #  execution
 # ============================================================
 
-# violin_ILP_DP(results_total, "inf_vs_length.svg")
-# violin_ILP_DP(files_cleaned[0], "inf_vs_length_0_50.png")
-# violin_ILP_DP(files_cleaned[1], "inf_vs_length_50_60.png")
-# violin_ILP_DP(files_cleaned[2], "inf_vs_length_60_70.png")
-# violin_ILP_DP(files_cleaned[3], "inf_vs_length_70_80.png")
-# violin_ILP_DP(files_cleaned[4], "inf_vs_length_80_90.png")
-violin_ILP_DP(f'{results_folder_name}/LILP_0_90_cb-xyz-total.txt', "inf_vs_length_0_90.svg")
-plot_mean_std(f'{results_folder_name}/LILP_0_90_cb-xyz-total.txt', "stat_0_90.svg")
+violin_ILP_DP(results_total, "inf_vs_length.svg")
+violin_ILP_DP(files_cleaned[0], "inf_vs_length_0_50")
+violin_ILP_DP(files_cleaned[1], "inf_vs_length_50_60")
+violin_ILP_DP(files_cleaned[2], "inf_vs_length_60_70")
+violin_ILP_DP(files_cleaned[3], "inf_vs_length_70_80")
+violin_ILP_DP(files_cleaned[4], "inf_vs_length_80_90")
+violin_ILP_DP(files_cleaned[5], "inf_vs_length_90_100")
+# violin_ILP_DP(f'{results_folder_name}/LILP_0_100_cb-xyz-total.txt', "inf_vs_length_0_100.svg")
+plot_mean_std(results_total, "stat_0_100.svg")
 
 
 TimeBest()

@@ -1,17 +1,17 @@
 import gurobipy as gp
 from gurobipy import GRB
-from utils.prepro_utils import *
+from LILP.utils.prepro_utils import *
 # from utils.sol_converter import *
-from lilp_config import *
-from basepair import *
-from dloop import *
-from stemloop import *
-from hairpinloop import *
-from internalloop import *
-from bulgeloop import *
-from multiloop import *
-from branch import *
-from subsequence import *
+from LILP.lilp_config import *
+from LILP.basepair import *
+from LILP.dloop import *
+from LILP.stemloop import *
+from LILP.hairpinloop import *
+from LILP.internalloop import *
+from LILP.bulgeloop import *
+from LILP.multiloop import *
+from LILP.branch import *
+from LILP.subsequence import *
 
 class LILP:
     def __init__(self, rna_seq: str, name: str):
@@ -216,6 +216,7 @@ class LILP:
                 inequality3.add(gp.LinExpr([1], [nucleotide]))
                 self.model.addConstr(inequality3 == 1, f'UNZ_{i}')
             else:
+                print(f'NO MATCH FOUND {i} {self.rna_seq[i-1]}')
                 # no possible partner: the nucleotide is always unpaired. Without this the
                 # X/Y/Z variables were free and a loop with positive energy containing
                 # this nucleotide could be left out of the objective (issue I13)

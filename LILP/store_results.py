@@ -29,8 +29,8 @@ add_column(results_df, 'MFE_vienna', vienna_MFEs)
 add_column(results_df, 'MFE_unafold', unafold_MFEs)
 print(results_df)
 
-n1 =  0 #23 #37 #55 #35
-n2 =  1 #len(seq_files) #38 #56 #36 #len(seq_files)
+n1 =  9 #23 #37 #55 #35
+n2 =  10 #len(seq_files) #38 #56 #36 #len(seq_files)
 
 for seq_no in range (n1, n2):
 
@@ -49,15 +49,16 @@ for seq_no in range (n1, n2):
     print(len(rna))
 
     ###### START SOL OPTIMIZATION #######    
-    start_name = 'lilp-bcoaxial-init'
+    start_name = 'lilp-init'
     stem = True
     hairpin = True
     internal = True
-    bulge = False
+    bulge = True
     branch = False 
     cbranch = False
-    start = False
-    
+    start = False # MIP start solution on/off
+
+    # simplified LILP warm start solution
     # cut_MFE, lp_name, opt_time, gap, best_obj_time = optimize_lilp(rna, lp_file_name, start_name, stem, hairpin, internal, bulge, branch, cbranch, lpstart_dir, incumbent_dir, solstart_dir, first, last)
 
     # PPV_gen, STY_gen, MCC_gen, PPV_rnastruct, STY_rnastruct, MCC_rnastruct, PPV_vienna, STY_vienna, MCC_vienna, PPV_unafold, STY_unafold, MCC_unafold = sol_analyse(seq_files, seq_no, solstart_dir, start_name, dot_bracket_start_dir, dot_bracket_archive_dir, dot_bracket_rnastructure_dir, dot_bracket_viennaRNA_dir, unafold_fold_dir)
@@ -71,7 +72,7 @@ for seq_no in range (n1, n2):
     branch = True
     cbranch = True    
     # multi = False
-    start = False 
+    start = False # MIP start solution on/off
 
     #### NO START VERSION ####
     gen_MFE, lp_name, opt_time, gap, best_obj_time = optimize_lilp(rna, lp_file_name, model_name, stem, hairpin, internal, bulge, branch, cbranch, lp_dir, incumbent_dir, sol_dir, first, last)

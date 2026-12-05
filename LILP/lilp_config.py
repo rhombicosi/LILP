@@ -23,7 +23,7 @@ Cbulge = -0.9
 # A = 8.4 # intitiation
 # B = -0.8 # branches
 # C = 0.0 # unpaired nucleotides
-A = 1.2 #9.3#3.4#1.0#9.3#3.4#10.1 # intitiation
+A = 2.1 #9.3#3.4#1.0#9.3#3.4#10.1 # intitiation
 B = 0.4 #1.0 #1.53 #0.4 #1.375#2.5 #2.1125#1.375#-0.6#1.2#0.6#0.6#-0.6#0.4#-0.3 # branches
 C = -0.3 # unpaired nucleotides
 # Logarithmic

@@ -6,7 +6,7 @@ from utils.sol_converter import *
 from start_solution import *
 
 #len_start = 60
-seq_number = 0
+seq_number = 137
 
 # cwd = Path.cwd()
 # code_path = Path(__file__).parent.parent
@@ -54,7 +54,9 @@ start_name = 'lilp-branch-init'
 
 # filepath = os.path.join(sol_dir, f'{lp_file_name}-{model_name}.sol')
 
-
+# lilp
+dotbracket_lilp = f'{dot_bracket_dir}/{lp_file_name}-dotbrackets-{model_name}.txt'
+sol_lilp = f'{solstart_dir}/{lp_file_name}-ref.sol'
 
 # archive referece
 dotbracket_ref = f'{dot_bracket_archive_dir}/{lp_file_name}.txt'
@@ -91,3 +93,11 @@ print("\nUNAFOLD\n")
 generate_start_sol(dotbracket_una, sol_una)
 fold, pairs = pairs2brackets(sol_una, rna)
 calculate_sol_energy(sol_una, rna)
+
+print("\nLILP\n")
+generate_start_sol(dotbracket_lilp, sol_lilp)
+fold, pairs = pairs2brackets(sol_lilp, rna)
+calculate_sol_energy(sol_lilp, rna)
+
+
+
