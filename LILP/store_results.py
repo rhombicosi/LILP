@@ -124,7 +124,8 @@ for seq_no in range (n1, n2):
         ws = warm_start.prepare(start_source, rna, chain_name_without_ext, model_name, budget, grb_log_dir)
         start_values, time_limit, info = ws.pop('start_values'), ws['time_limit'], {}
         print(f"WARM START {start_source}: {ws['start_pairs']} pairs, {ws['start_seconds']} s, time limit {time_limit:.1f} s")
-    gen_MFE, lp_name, opt_time, gap, best_obj_time = optimize_lilp(rna, lp_file_name, model_name, stem, hairpin, internal, bulge, branch, cbranch, lp_dir, incumbent_dir, sol_dir, first, last, start_values=start_values, time_limit=time_limit, info=info)
+    gen_MFE, lp_name, opt_time, gap, best_obj_time = optimize_lilp(rna, lp_file_name, model_name, stem, hairpin, internal, bulge, branch, cbranch, lp_dir, incumbent_dir, sol_dir, first, last, start_values=start_values, time_limit=time_limit, info=info,
+                                                                   start_structure=ws['structure_start'] if ws else None)
     #### WITH START VERSION ####
     # gen_MFE, lp_name, opt_time, gap, best_obj_time = optimize_lilp(rna, lp_file_name, model_name, stem, hairpin, internal, bulge, branch, cbranch, lp_dir, incumbent_dir, sol_dir, first, last, start, start_name, solstart_dir)
    

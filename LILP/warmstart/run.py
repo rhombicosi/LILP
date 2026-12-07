@@ -13,7 +13,8 @@ OBJECTIVE = re.compile(r'objective\s+([-+0-9.eE]+)')
 
 COLUMNS = ['name', 'length', 'source', 'start_seconds', 'time_limit', 'pairs_in', 'pseudoknots',
            'removed_noncanonical', 'removed_short_loop', 'start_pairs', 'start_vars_set',
-           'start_vars_missing', 'start_obj_first', 'start_obj', 'start_log', 'first_sol_time', 'first_sol_obj',
+           'start_vars_missing', 'start_kind', 'start_violations', 'start_violated', 'start_repaired_pairs',
+           'start_missing', 'start_obj_full', 'start_map_seconds', 'start_obj_first', 'start_obj', 'start_log', 'first_sol_time', 'first_sol_obj',
            'n_sols', 'status', 'runtime', 'final_obj', 'init_build', 'init_runtime', 'init_status',
            'init_obj', 'init_gap', 'structure_in', 'structure_start']
 
@@ -26,7 +27,9 @@ def source_name():
 
 
 def prepare(source, rna, name, model_name, budget, log_dir):
-    """Structure from the source -> repaired partial MIP start + time limit of the full model."""
+    """Structure from the source -> repaired start structure (the complete MIP start is made from it
+    in optimize.py, warmstart/full_start.py), its partial start (pairs only, the fallback) and
+    the time limit of the full model."""
     threads = int(os.environ.get('LILP_THREADS', 8))
     if source == 'file':
         structure, seconds, extra = sources.from_file(os.environ['LILP_START_FILE'], name)
@@ -83,6 +86,9 @@ def write_row(path, ws, info):
     row.update({
         'start_vars_set': info.get('start_vars_set', 0),
         'start_vars_missing': info.get('start_vars_missing', 0),
+        **{k: info.get(k, '') for k in ('start_kind', 'start_violations', 'start_violated',
+                                        'start_repaired_pairs', 'start_missing', 'start_obj_full',
+                                        'start_map_seconds')},
         'start_obj_first': start_objective(messages, first=True),
         'start_obj': start_objective(messages),
         'start_log': ' | '.join(m.strip() for m in messages).replace('\t', ' '),

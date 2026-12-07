@@ -5,6 +5,7 @@ from utils.prepro_run import *
 from lilp import *
 from start_solution import *
 from callbacks import *
+from warmstart import full_start
 
 # def make_callback():
 #     best_obj = float("inf")
@@ -41,10 +42,11 @@ def _with_start_info(callback, info):
 
     return wrapped
 
-def optimize_lilp(rna: str, lp_file_name: str, model_name: str, stem: bool, hairpin: bool, internal: bool, bulge: bool, branch: bool, cbranch: bool, lp_dir: str, incumbent_dir: str, sol_dir: str, first = None, last = None, start = None, start_name = None, solstart_dir = None, start_values = None, time_limit = None, info = None) -> None:
-    # start_values: {variable name: value} partial MIP start (warmstart/), time_limit: overrides
-    # LILP_TIME_LIMIT (common budget of the warm start), info: dict filled with start statistics
-    
+def optimize_lilp(rna: str, lp_file_name: str, model_name: str, stem: bool, hairpin: bool, internal: bool, bulge: bool, branch: bool, cbranch: bool, lp_dir: str, incumbent_dir: str, sol_dir: str, first = None, last = None, start = None, start_name = None, solstart_dir = None, start_values = None, time_limit = None, info = None, start_structure = None) -> None:
+    # start_structure: dot-bracket of the warm start -> complete MIP start (warmstart/full_start.py);
+    # start_values: {variable name: value} partial MIP start (pairs only, the fallback), time_limit:
+    # overrides LILP_TIME_LIMIT (common budget of the warm start), info: dict filled with start statistics
+
     model_start_time = time.time()
     rna_model = LILP(rna, model_name)
     rna_model.create_variables(stem, hairpin, internal, bulge, branch, cbranch, first, last)
@@ -118,6 +120,33 @@ def optimize_lilp(rna: str, lp_file_name: str, model_name: str, stem: bool, hair
             if v.VarName in solvars.keys():
                 v.Start = round(int(solvars[v.VarName]), 1)
         rna_model.model.update()
+
+    if start_structure is not None:
+        # warm start: every variable of the full model from the elements of the start structure.
+        # A structure that breaks a limit of the model has no feasible complete start; then
+        # LILP_START_FALLBACK = partial (pairs only, Gurobi completes them) or none
+        map_start = time.time()
+        vals, missing, n_violated, violated, repaired, _ = full_start.build(rna_model.model, start_structure)
+        kind = 'full' if n_violated == 0 else os.environ.get('LILP_START_FALLBACK', 'partial')
+        if kind == 'full':
+            full_start.apply(rna_model.model, vals)
+            if os.environ.get('LILP_WRITE_START_SOL', '1') == '1':
+                full_start.write_sol(f'{sol_dir}/{lp_file_name}-{model_name}-start.sol', vals)
+            start_values = None
+        elif kind == 'none':
+            start_values = None
+        map_seconds = time.time() - map_start
+        # the mapping is a part of the start's cost: it comes out of the common budget
+        rna_model.model.setParam("TimeLimit", max(rna_model.model.Params.TimeLimit - map_seconds, 1.0))
+        print(f'WARM START: {kind} start, {n_violated} violated constraints {violated}, '
+              f'{repaired} pairs of too short branches removed, mapping {map_seconds:.1f} s')
+        if info is not None:
+            info.update(start_kind=kind, start_violations=n_violated, start_violated=' '.join(violated),
+                        start_repaired_pairs=repaired,
+                        start_missing=len(missing), start_obj_full=full_start.objective(rna_model.model, vals),
+                        start_map_seconds=round(map_seconds, 2))
+            if kind == 'full':
+                info.update(start_vars_set=len(vals), start_vars_missing=len(missing))
 
     if start_values:
         # warm start: partial MIP start, Gurobi completes the variables that are not given

@@ -32,6 +32,19 @@ def from_file(path, name):
     return row['structure'], float(row['seconds']), {}
 
 
+def read_pairs(sol_file):
+    """Base pairs (P_i_j = 1) of a Gurobi .sol file."""
+    pairs = []
+    with open(sol_file) as fp:
+        for line in fp:
+            fields = line.split()
+            if len(fields) == 2 and not line.startswith('#'):
+                match = PAIR_VAR.match(fields[0])
+                if match and float(fields[1]) > 0.5:
+                    pairs.append((int(match.group(1)), int(match.group(2))))
+    return sorted(pairs)
+
+
 def lilp_init(rna, name, time_limit, threads, mip_gap, log_file):
     """Build and solve the simplified LILP model; its structure is the start of the full model."""
     start = time.perf_counter()
@@ -49,10 +62,10 @@ def lilp_init(rna, name, time_limit, threads, mip_gap, log_file):
     model.optimize()
     pairs = []
     if model.SolCount > 0:
-        for v in model.getVars():
-            match = PAIR_VAR.match(v.VarName)
-            if match and v.X > 0.5:
-                pairs.append((int(match.group(1)), int(match.group(2))))
+        # the solution goes through a Gurobi .sol file (kept next to the log): pairs = P_i_j = 1
+        sol_file = f'{log_file}.sol'
+        model.write(sol_file)
+        pairs = read_pairs(sol_file)
     info = {
         'init_build': round(build, 2),
         'init_runtime': round(model.Runtime, 2),
