@@ -69,8 +69,8 @@ budget = int(os.environ.get('LILP_TIME_LIMIT', 7200))
 ws_filename = f'WS_{len_start}_{len_end}_{model_name}.tsv'
 done = completed_sequences(f'{results_dir}/{results_filename}')
 
-n1 = int(os.environ.get('LILP_N1', 0))
-n2 = int(os.environ.get('LILP_N2', len(seq_files)))
+n1 = int(os.environ.get('LILP_N1', 9))
+n2 = int(os.environ.get('LILP_N2', 10))
 todo = [os.path.splitext(os.path.basename(f))[0] for f in seq_files[n1:n2]]
 if sample is not None:
     todo = [name for name in todo if name in sample]
@@ -95,15 +95,16 @@ for seq_no in range (n1, n2):
     print(len(rna))
 
     ###### START SOL OPTIMIZATION #######    
-    start_name = 'lilp-bcoaxial-init'
+    start_name = 'lilp-init'
     stem = True
     hairpin = True
     internal = True
-    bulge = False
+    bulge = True
     branch = False 
     cbranch = False
-    start = False
-    
+    start = False # MIP start solution on/off
+
+    # simplified LILP warm start solution
     # cut_MFE, lp_name, opt_time, gap, best_obj_time = optimize_lilp(rna, lp_file_name, start_name, stem, hairpin, internal, bulge, branch, cbranch, lpstart_dir, incumbent_dir, solstart_dir, first, last)
 
     # PPV_gen, STY_gen, MCC_gen, PPV_rnastruct, STY_rnastruct, MCC_rnastruct, PPV_vienna, STY_vienna, MCC_vienna, PPV_unafold, STY_unafold, MCC_unafold = sol_analyse(seq_files, seq_no, solstart_dir, start_name, dot_bracket_start_dir, dot_bracket_archive_dir, dot_bracket_rnastructure_dir, dot_bracket_viennaRNA_dir, unafold_fold_dir)
@@ -116,7 +117,7 @@ for seq_no in range (n1, n2):
     branch = True
     cbranch = True    
     # multi = False
-    start = False 
+    start = False # MIP start solution on/off
 
     #### NO START VERSION (or warm start from LILP_START) ####
     start_values, time_limit, ws, info = None, None, None, None

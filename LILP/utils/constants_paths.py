@@ -13,8 +13,8 @@ badfiles_dir = 'noctfiles'
 
 # length for sequences to be tested (inclusive),
 # can be overridden by the environment, e.g. LILP_LEN_START=70 LILP_LEN_END=80
-len_start = int(os.environ.get('LILP_LEN_START', 0))
-len_end = int(os.environ.get('LILP_LEN_END', 50))
+len_start = int(os.environ.get('LILP_LEN_START', 110))
+len_end = int(os.environ.get('LILP_LEN_END', 120))
 
 # folders to save .seq and .ct files with sequences of seq_len
 seq_len_dir = f'RNA_seq_{len_start}_{len_end}'

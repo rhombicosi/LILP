@@ -91,9 +91,9 @@ def optimize_lilp(rna: str, lp_file_name: str, model_name: str, stem: bool, hair
     # rna_model.model.setParam('CliqueCuts', 2)   # clique cut aggressiveness
     rna_model.model.setParam("TimeLimit", time_limit if time_limit is not None else int(os.environ.get("LILP_TIME_LIMIT", 7200)))
     rna_model.model.setParam("MIPGap", 0.002)
-    rna_model.model.setParam("Threads", int(os.environ.get("LILP_THREADS", 8)))
+    rna_model.model.setParam("Threads", int(os.environ.get("LILP_THREADS", 24)))
     rna_model.model.setParam("DisplayInterval", 3)
-    # rna_model.model.setParam("Method", 3)     
+    rna_model.model.setParam("Method", 3)     
     rna_model.model.setParam("NodefileStart", 0.3)  # start disk swapping earlier
     
     # if start:

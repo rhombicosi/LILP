@@ -12,20 +12,41 @@ class HairpinLoop(Loop):
         self.mistmatch_nt2 = RNA[base_pairs[0].j - 2]
         self.energy = self.calculate_energy()
 
+    def is_special(self, RNA):
+
+        if self.size not in special_hairpin_energies:
+            return False
+
+        hairpin = RNA[self.base_pairs[0].i - 1:self.base_pairs[0].j]
+
+        return hairpin in special_hairpin_energies[self.size]
+
+    def get_special_hairpin_energy(self, RNA):
+        
+        hairpin = RNA[self.base_pairs[0].i - 1:self.base_pairs[0].j]
+
+        return special_hairpin_energies[self.size][hairpin]
+
     def calculate_energy(self) -> int:
         if self.size == 3:
-            G = initiation_df.loc[self.size, "hairpin"]
+            if self.is_special(self.RNA):
+                G = self.get_special_hairpin_energy(self.RNA)
+            else:
+                G = initiation_df.loc[self.size, "hairpin"]
         elif self.is_valid_size():
-            G = initiation_df.loc[self.size, "hairpin"] + mismatch_df.loc[self.base_pairs[0].nt1 + self.base_pairs[0].nt2, self.mistmatch_nt1][self.mistmatch_nt2]
+            if self.is_special(self.RNA):
+                G = self.get_special_hairpin_energy(self.RNA)
+            else:
+                G = initiation_df.loc[self.size, "hairpin"] + mismatch_df.loc[self.base_pairs[0].nt1 + self.base_pairs[0].nt2, self.mistmatch_nt1][self.mistmatch_nt2]
 
-            if self.base_pairs[0].nt1 + self.base_pairs[0].nt2 == 'GU' and self.RNA[self.base_pairs[0].i - 3] + self.RNA[self.base_pairs[0].j - 2] == 'GG':
-                G += spec_GU_clos
-            
-            # if self.mistmatch_nt1 + self.mistmatch_nt2 == 'GA' or self.mistmatch_nt1 + self.mistmatch_nt2 == 'UU':
-                # G += hp_mismatch['GA']
+                if self.base_pairs[0].nt1 + self.base_pairs[0].nt2 == 'GU' and self.RNA[self.base_pairs[0].i - 3] + self.RNA[self.base_pairs[0].j - 2] == 'GG':
+                    G += spec_GU_clos
+                
+                # if self.mistmatch_nt1 + self.mistmatch_nt2 == 'GA' or self.mistmatch_nt1 + self.mistmatch_nt2 == 'UU':
+                    # G += hp_mismatch['GA']
 
-            if self.mistmatch_nt1 + self.mistmatch_nt2 == 'GG':
-                G += hp_mismatch['GG']
+                if self.mistmatch_nt1 + self.mistmatch_nt2 == 'GG':
+                    G += hp_mismatch['GG']
         else:
             G = M
         return round(G)
