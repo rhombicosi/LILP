@@ -94,6 +94,27 @@ add the path
 
 4. Run store_results.py to solve the LILP model and store the results in *ilp_results.txt*
 
+## ENERGY PARAMETERS
+
+The energy parameter set is chosen once, at import time, by the environment variable `LILP_PARAMS`:
+
+| `LILP_PARAMS` | parameter set | tables |
+| --- | --- | --- |
+| `tnn` (default) | Turner 2004 (NNDB) | `LILP/tnn_parameters/` |
+| `andronescu` | Andronescu et al. 2010, BL\* | `LILP/andronescu_parameters/` |
+
+`LILP_PARAMS=andronescu python -m LILP.store_results`
+
+The BL\* tables are read from the original parameter file in RNAfold 1.8 format
+(`LILP/andronescu_parameters/data/parameters_BLstar_Vienna.txt`) by `parser.py` and converted by
+`tables.py` to the layout and names of `tnn_parameters`. The loop classes import parameters only
+from `LILP.parameters`, which re-exports the selected set, so a parameter used by a loop class has
+to be defined in both sets (checked by `test/test_parameter_switch.py`).
+
+The BL\* file has no special hairpin terms (GG first mismatch, GU closure, poly-C loops, special
+hairpin sequences); in BL\* mode they add nothing. The multiloop constants `A`, `B`, `C` come from
+`lilp_config.py` for both sets.
+
 ## DIRECTORIES ORGANIZING 
 
 **constant_paths.py**
