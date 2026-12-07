@@ -9,6 +9,7 @@ from warmstart.structure import parse, repair, start_values, to_dot_bracket
 
 MIP_GAP = 0.002                      # the same as the full model in optimize.py
 SOURCES = ('none', 'lilp_init', 'file')
+FALLBACKS = ('partial', 'none')          # LILP_START_FALLBACK, see optimize.py
 OBJECTIVE = re.compile(r'objective\s+([-+0-9.eE]+)')
 
 COLUMNS = ['name', 'length', 'source', 'start_seconds', 'time_limit', 'pairs_in', 'pseudoknots',
@@ -23,6 +24,10 @@ def source_name():
     source = os.environ.get('LILP_START', 'none')
     if source not in SOURCES:
         raise ValueError(f'LILP_START={source!r}, expected one of {SOURCES}')
+    # checked here, at the start of the run, not when the first start breaks a limit of the model
+    fallback = os.environ.get('LILP_START_FALLBACK', 'partial')
+    if fallback not in FALLBACKS:
+        raise ValueError(f'LILP_START_FALLBACK={fallback!r}, expected one of {FALLBACKS}')
     return source
 
 
@@ -98,6 +103,8 @@ def write_row(path, ws, info):
         'status': info.get('status', ''),
         'runtime': info.get('runtime', math.nan),
         'final_obj': info.get('final_obj', math.nan),
+        # a complete start may have been repaired in optimize.py (too short branches removed)
+        'structure_start': info.get('structure_start', ws.get('structure_start', '')),
     })
     new = not os.path.exists(path)
     with open(path, 'a') as fp:

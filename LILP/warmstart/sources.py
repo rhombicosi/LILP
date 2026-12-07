@@ -9,8 +9,8 @@ from warmstart.structure import to_dot_bracket
 
 # the simplified model = 2-degree LIP: stem, hairpin, internal and bulge loops, no multiloop
 # variables. A loop type without variables is not forbidden but free (energy not counted,
-# size limits not checked): 'lilp-bcoaxial-init' in store_results.py also leaves out the bulges,
-# which made 4 of 8 test starts positive in the full model (1 of 8 with bulges); multiloops
+# size limits not checked): leaving out the bulges as well made 4 of 8 test starts positive
+# in the full model (1 of 8 with bulges); multiloops
 # stay free here, so a start with a multiloop the full model does not allow is rejected.
 INIT_FLAGS = dict(stem=True, hairpin=True, internal=True, bulge=True, branch=False, cbranch=False)
 PAIR_VAR = re.compile(r'^P_(\d+)_(\d+)$')

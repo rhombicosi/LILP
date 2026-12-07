@@ -82,6 +82,13 @@ def test_unknown_source_is_an_error(monkeypatch) -> None:
         run.source_name()
 
 
+def test_unknown_fallback_is_an_error(monkeypatch) -> None:
+    monkeypatch.setenv('LILP_START', 'file')
+    monkeypatch.setenv('LILP_START_FALLBACK', 'partal')
+    with pytest.raises(ValueError, match='LILP_START_FALLBACK'):
+        run.source_name()
+
+
 PROCESSED = ['Processing user MIP start: 0 nodes explored in subMIP, total elapsed time 4s',
              'User MIP start produced solution with objective -3589 (8.07s)',
              'User MIP start produced solution with objective -4587 (8.36s)',
@@ -117,3 +124,12 @@ def test_write_row_writes_header_once(tmp_path) -> None:
     row = dict(zip(run.COLUMNS, lines[1].split('\t')))
     assert row['start_obj'] == '-10.0' and row['start_obj_first'] == '-10.0'
     assert row['n_sols'] == '2' and row['source'] == 'file'
+
+
+def test_write_row_takes_the_repaired_start_structure(tmp_path) -> None:
+    # optimize.py may remove too short branches from the start: the row shows the structure set
+    path = tmp_path / 'WS.tsv'
+    ws = {'name': 'seq1', 'structure_in': '((...))(...)', 'structure_start': '((...))(...)'}
+    run.write_row(str(path), ws, {'start_kind': 'full', 'structure_start': '((...)).....'})
+    row = dict(zip(run.COLUMNS, path.read_text().splitlines()[1].split('\t')))
+    assert row['structure_start'] == '((...)).....' and row['structure_in'] == '((...))(...)'

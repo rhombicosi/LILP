@@ -126,7 +126,7 @@ def optimize_lilp(rna: str, lp_file_name: str, model_name: str, stem: bool, hair
         # A structure that breaks a limit of the model has no feasible complete start; then
         # LILP_START_FALLBACK = partial (pairs only, Gurobi completes them) or none
         map_start = time.time()
-        vals, missing, n_violated, violated, repaired, _ = full_start.build(rna_model.model, start_structure)
+        vals, missing, n_violated, violated, repaired, repaired_structure = full_start.build(rna_model.model, start_structure)
         kind = 'full' if n_violated == 0 else os.environ.get('LILP_START_FALLBACK', 'partial')
         if kind == 'full':
             full_start.apply(rna_model.model, vals)
@@ -146,7 +146,9 @@ def optimize_lilp(rna: str, lp_file_name: str, model_name: str, stem: bool, hair
                         start_missing=len(missing), start_obj_full=full_start.objective(rna_model.model, vals),
                         start_map_seconds=round(map_seconds, 2))
             if kind == 'full':
-                info.update(start_vars_set=len(vals), start_vars_missing=len(missing))
+                # structure_start: the structure set as the start, after removing too short branches
+                info.update(start_vars_set=len(vals), start_vars_missing=len(missing),
+                            structure_start=repaired_structure)
 
     if start_values:
         # warm start: partial MIP start, Gurobi completes the variables that are not given
