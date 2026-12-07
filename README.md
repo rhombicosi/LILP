@@ -72,25 +72,30 @@ add the path
 `python -m pip install -e .`
 
 ## CODE RUN
-1. In constants_paths.py set the range of lengths of the sequences to test. for example:
+1. Set the range of lengths of the sequences to test: `len_start`, `len_end` in constants_paths.py,
+   or the environment variables `LILP_LEN_START`, `LILP_LEN_END`, which override the file. For example:
 
-    len_start = 0
-
-    len_end = 50
+    `LILP_LEN_START=0 LILP_LEN_END=50`
 
 2. Run prepro_run.py to initialize all folder names, paths and to prepare files for testing and references in correct format.
 
-3. In store_results.py set the range of sequences to test. For example to run model on one first sequence in the list set:
+3. Set the range of sequences to test: `n1`, `n2` in store_results.py, or `LILP_N1`, `LILP_N2`.
+   For example, the first sequence of the list:
 
-    n1 = 0
+    `LILP_N1=0 LILP_N2=1`
 
-    n2 = 1
-    
-    To run code on all sequences set:
+    Other settings from the environment:
 
-    n1 = 0
-    
-    n2 = len(seq_files)
+    | variable | default | meaning |
+    | --- | --- | --- |
+    | `LILP_TIME_LIMIT` | 7200 | time limit in seconds |
+    | `LILP_THREADS` | 24 | Gurobi threads |
+    | `LILP_MODEL_NAME` | `cb-xyz` | name of the run, used in the results file name |
+    | `LILP_SAMPLE`, `LILP_SAMPLE_SIZE` | none, 100 | only the sequences of a sample (TSV with columns `name`, `order`) with `order` < size |
+    | `LILP_WRITE_LP`, `LILP_WRITE_INCUMBENTS` | 1, 1 | 0: no .lp file and no incumbent .sol files (large for long sequences) |
+
+    Sequences that already have a row in the results file are skipped, so an interrupted run can be
+    started again. A sequence without a solution within the time limit gets a row with NaN.
 
 4. Run store_results.py to solve the LILP model and store the results in *ilp_results.txt*
 
@@ -133,3 +138,40 @@ executes several commands to prepare reference structures to test loop-decomposi
 **prepro_utils.py**
 
 functions to preprocess .seq and .ct files, create folders and writing results to files
+
+## WARM START
+
+**LILP/warmstart/**
+
+A start structure, from a simplified LILP model or from another program, is given to Gurobi as a
+MIP start of the full model. Set by the environment:
+
+| variable | values | meaning |
+| --- | --- | --- |
+| `LILP_START` | `none` (default), `lilp_init`, `file` | source of the start structure |
+| `LILP_T_INIT` | seconds | `lilp_init`: time limit of the simplified model (stem, hairpin, internal and bulge loops, no multiloop variables) |
+| `LILP_START_FILE` | path | `file`: TSV with columns `name`, `structure` (dot-bracket), `seconds` (time of the prediction) |
+| `LILP_START_FALLBACK` | `partial` (default), `none` | a start that breaks a constraint of the full model: only its pairs (Gurobi completes the rest) or no start |
+| `LILP_WRITE_START_SOL` | `1` (default), `0` | write the complete start as a .sol file |
+
+`LILP_START=lilp_init LILP_T_INIT=180 LILP_TIME_LIMIT=7200 python -m LILP.store_results`
+
+1. Pairs without a variable in LILP (non-canonical, closing fewer than 3 nucleotides) are removed;
+   pseudoknot brackets are left out.
+2. `full_start.py` maps the structure to every variable of the full model (P, STEM, HAIRPIN,
+   INTERNAL, BULGE, BRANCH, BP, CBRANCH, X/Y/Z, SSQ) and checks all constraints. Helices that
+   would be branches closing fewer than 7 nucleotides are removed.
+3. A start without violated constraints is set as a complete start, otherwise
+   `LILP_START_FALLBACK` decides.
+4. Common time budget: the time limit of the full model is `LILP_TIME_LIMIT` minus the time of the
+   start (prediction or simplified model, and the mapping).
+
+Statistics of every start (source, removed pairs, violated constraints, objective of the start,
+first solution, ...) go to `results/WS_<len_start>_<len_end>_<model>.tsv`.
+
+## TESTS
+
+`PYTHONPATH=.:LILP pytest test/`
+
+`test_warmstart.py` and `test_andronescu_tables.py` need no Gurobi licence; `test_full_start.py`
+and `test_parameter_switch.py` build Gurobi models.
