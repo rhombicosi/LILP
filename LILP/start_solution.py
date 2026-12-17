@@ -1,7 +1,7 @@
-from utils.constants_paths import *
-from utils.prepro_run import *
-from utils.prepro_utils import *
-from utils.sol_converter import *
+from LILP.utils.constants_paths import *
+from LILP.utils.prepro_run import *
+from LILP.utils.prepro_utils import *
+from LILP.utils.sol_converter import *
 import forgi.graph.bulge_graph as cgb
 
 def generate_start_sol(dotbracket_file, sol_start):

@@ -1,9 +1,9 @@
 import time
-from utils.constants_paths import *
-from utils.prepro_run import *
-from lilp import *
-from start_solution import *
-from callbacks import *
+from LILP.utils.constants_paths import *
+from LILP.utils.prepro_run import *
+from LILP.lilp import *
+from LILP.start_solution import *
+from LILP.callbacks import *
 
 # def make_callback():
 #     best_obj = float("inf")
